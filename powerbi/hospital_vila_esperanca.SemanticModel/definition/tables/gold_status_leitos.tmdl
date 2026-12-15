@@ -1,0 +1,158 @@
+table gold_status_leitos
+	lineageTag: 15e3cc1a-07a8-468f-b450-93942794fd89
+
+	column id_leito
+		dataType: string
+		lineageTag: c64ad9ba-7ecb-4c23-9bee-648e4b21ae4c
+		summarizeBy: none
+		sourceColumn: id_leito
+
+		annotation SummarizationSetBy = Automatic
+
+	column setor
+		dataType: string
+		lineageTag: f17a8379-73a7-4c1f-bcdb-197fef6bb4e1
+		summarizeBy: none
+		sourceColumn: setor
+
+		annotation SummarizationSetBy = Automatic
+
+	column andar
+		dataType: int64
+		formatString: 0
+		lineageTag: 50118e6f-3225-4641-94bd-b246d8d93e1c
+		summarizeBy: sum
+		sourceColumn: andar
+
+		annotation SummarizationSetBy = Automatic
+
+	column quarto
+		dataType: string
+		lineageTag: d245d0ea-e707-4d22-a1a1-8279b3aa4a4a
+		summarizeBy: none
+		sourceColumn: quarto
+
+		annotation SummarizationSetBy = Automatic
+
+	column ordem
+		dataType: int64
+		formatString: 0
+		lineageTag: aabd186e-1f64-4400-904b-c9291abd2f8f
+		summarizeBy: sum
+		sourceColumn: ordem
+
+		annotation SummarizationSetBy = Automatic
+
+	column tipo_leito
+		dataType: string
+		lineageTag: 91dcbe6e-6092-4c9c-b9e1-59a1f79560a1
+		summarizeBy: none
+		sourceColumn: tipo_leito
+
+		annotation SummarizationSetBy = Automatic
+
+	column status
+		dataType: string
+		lineageTag: d72eed98-d993-47aa-8b10-594c17abd085
+		summarizeBy: none
+		sourceColumn: status
+
+		annotation SummarizationSetBy = Automatic
+
+	column iniciais
+		dataType: string
+		lineageTag: 3eae0bf3-92d8-482d-9846-8f5c1e1277f8
+		summarizeBy: none
+		sourceColumn: iniciais
+
+		annotation SummarizationSetBy = Automatic
+
+	column idade
+		dataType: int64
+		formatString: 0
+		lineageTag: 2b56404b-76e9-4006-a6f0-85955df325f9
+		summarizeBy: sum
+		sourceColumn: idade
+
+		annotation SummarizationSetBy = Automatic
+
+	column sexo
+		dataType: string
+		lineageTag: 04c24c03-7da5-43cf-93f6-1a2ec734e83c
+		summarizeBy: none
+		sourceColumn: sexo
+
+		annotation SummarizationSetBy = Automatic
+
+	column convenio
+		dataType: string
+		lineageTag: e124ba81-75df-4fe0-b102-8de2a20b0754
+		summarizeBy: none
+		sourceColumn: convenio
+
+		annotation SummarizationSetBy = Automatic
+
+	column nome_medico
+		dataType: string
+		lineageTag: 3dc92300-d361-40ab-afcc-82bdf2595e89
+		summarizeBy: none
+		sourceColumn: nome_medico
+
+		annotation SummarizationSetBy = Automatic
+
+	column cid_principal
+		dataType: string
+		lineageTag: aadfcaa6-1e9b-4a4e-900f-31b32ab19f16
+		summarizeBy: none
+		sourceColumn: cid_principal
+
+		annotation SummarizationSetBy = Automatic
+
+	column origem
+		dataType: string
+		lineageTag: 3dc99743-f5c4-4507-9d62-837d7af3bc0b
+		summarizeBy: none
+		sourceColumn: origem
+
+		annotation SummarizationSetBy = Automatic
+
+	column dias_internado
+		dataType: double
+		lineageTag: 2d4dd0bb-e78c-46bc-af31-ad7f1e2a0ab0
+		summarizeBy: sum
+		sourceColumn: dias_internado
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column flag_longa_permanencia
+		dataType: int64
+		formatString: 0
+		lineageTag: b216d8a5-d9d8-437d-b34f-4fc79e905b48
+		summarizeBy: sum
+		sourceColumn: flag_longa_permanencia
+
+		annotation SummarizationSetBy = Automatic
+
+	column motivo_bloqueio
+		dataType: string
+		lineageTag: 11e97ac1-fb2a-4aa3-aa34-f8db4a38c8ad
+		summarizeBy: none
+		sourceColumn: motivo_bloqueio
+
+		annotation SummarizationSetBy = Automatic
+
+	partition gold_status_leitos = m
+		mode: import
+		source =
+				let
+				  Origem = Databricks.Catalogs("dbc-e8102efc-4d50.cloud.databricks.com", "/sql/1.0/warehouses/c5a49c517b12935d", [Catalog = null, Database = null, QueryTags = null, EnableAutomaticProxyDiscovery = "enabled", Implementation = "2.0", Protocol = null]),
+				  #"Navegação 1" = Origem{[Name = "projeto_hospital", Kind = "Database"]}[Data],
+				  #"Navegação 2" = #"Navegação 1"{[Name = "hospital_gold", Kind = "Schema"]}[Data],
+				  #"Navegação 3" = #"Navegação 2"{[Name = "gold_status_leitos", Kind = "Table"]}[Data]
+				in
+				  #"Navegação 3"
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,49 @@
+table fato_censo_diario
+	lineageTag: 5649e7b8-f7b5-4888-818e-5ee297e49e03
+
+	column id_leito
+		dataType: string
+		lineageTag: 2feec594-002e-43ca-8a17-5ba6a454d0b6
+		summarizeBy: none
+		sourceColumn: id_leito
+
+		annotation SummarizationSetBy = Automatic
+
+	column data
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: bc24ef94-04d1-40b0-8909-24f5cf2aace3
+		summarizeBy: none
+		sourceColumn: data
+
+		variation Variação
+			isDefault
+			relationship: 973edc45-a3c3-4782-9216-ba4a46ee7091
+			defaultHierarchy: LocalDateTable_db3492be-feff-41da-9ee8-82ad85d6ccab.'Hierarquia de datas'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column ocupado
+		dataType: int64
+		formatString: 0
+		lineageTag: 10398042-717d-40a1-b9d6-03d8b855f93f
+		summarizeBy: sum
+		sourceColumn: ocupado
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fato_censo_diario = m
+		mode: import
+		source =
+				let
+				  Origem = Databricks.Catalogs("dbc-e8102efc-4d50.cloud.databricks.com", "/sql/1.0/warehouses/c5a49c517b12935d", [Catalog = null, Database = null, QueryTags = null, EnableAutomaticProxyDiscovery = "enabled", Implementation = "2.0", Protocol = null]),
+				  #"Navegação 1" = Origem{[Name = "projeto_hospital", Kind = "Database"]}[Data],
+				  #"Navegação 2" = #"Navegação 1"{[Name = "hospital_gold", Kind = "Schema"]}[Data],
+				  #"Navegação 3" = #"Navegação 2"{[Name = "fato_censo_diario", Kind = "Table"]}[Data]
+				in
+				  #"Navegação 3"
+
+	annotation PBI_ResultType = Table
+

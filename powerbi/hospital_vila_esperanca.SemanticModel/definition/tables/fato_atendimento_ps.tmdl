@@ -1,0 +1,139 @@
+table fato_atendimento_ps
+	lineageTag: dfb2515a-ed04-4258-82be-8477fb126f01
+
+	column id_atendimento
+		dataType: int64
+		formatString: 0
+		lineageTag: f6176871-7ca4-456e-a343-b658a8968957
+		summarizeBy: sum
+		sourceColumn: id_atendimento
+
+		annotation SummarizationSetBy = Automatic
+
+	column id_paciente
+		dataType: int64
+		formatString: 0
+		lineageTag: c68ef374-a08f-49c0-a3ae-50195e53f4ce
+		summarizeBy: none
+		sourceColumn: id_paciente
+
+		annotation SummarizationSetBy = Automatic
+
+	column data
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 2f600afb-d1b3-4a37-ab31-ca36d6df6ba9
+		summarizeBy: none
+		sourceColumn: data
+
+		variation Variação
+			isDefault
+			relationship: d2fc6866-8713-42dc-a951-6e5068682383
+			defaultHierarchy: LocalDateTable_fb22be25-7fd2-4d24-9a76-fa7ef9139a77.'Hierarquia de datas'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column hora_chegada
+		dataType: int64
+		formatString: 0
+		lineageTag: 9182582d-194c-4d15-a7e5-6fe102533da2
+		summarizeBy: sum
+		sourceColumn: hora_chegada
+
+		annotation SummarizationSetBy = Automatic
+
+	column classificacao_risco
+		dataType: string
+		lineageTag: d195bdee-42d8-4e1a-a415-d98ae1cdcfa1
+		summarizeBy: none
+		sourceColumn: classificacao_risco
+
+		annotation SummarizationSetBy = Automatic
+
+	column queixa_principal
+		dataType: string
+		lineageTag: da9d50e1-ad5a-4b30-92f6-5405d4978036
+		summarizeBy: none
+		sourceColumn: queixa_principal
+
+		annotation SummarizationSetBy = Automatic
+
+	column espera_triagem_min
+		dataType: double
+		lineageTag: 7080faa3-9370-41fa-87d5-292d432394b7
+		summarizeBy: sum
+		sourceColumn: espera_triagem_min
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column espera_medico_min
+		dataType: double
+		lineageTag: 347f3abc-eea2-4294-953f-752297c3310c
+		summarizeBy: sum
+		sourceColumn: espera_medico_min
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column meta_minutos
+		dataType: int64
+		formatString: 0
+		lineageTag: 441338fc-7660-4c58-b8b7-3fba8692a880
+		summarizeBy: sum
+		sourceColumn: meta_minutos
+
+		annotation SummarizationSetBy = Automatic
+
+	column dentro_meta
+		dataType: int64
+		formatString: 0
+		lineageTag: 9b3115a2-2e96-4235-bba0-4706becac0ff
+		summarizeBy: sum
+		sourceColumn: dentro_meta
+
+		annotation SummarizationSetBy = Automatic
+
+	column desfecho
+		dataType: string
+		lineageTag: 5e7d83f7-b208-40fe-9907-7072c819cff4
+		summarizeBy: none
+		sourceColumn: desfecho
+
+		annotation SummarizationSetBy = Automatic
+
+	column flag_internacao
+		dataType: int64
+		formatString: 0
+		lineageTag: 0d218d30-ddc4-43bb-b75e-1926c1389147
+		summarizeBy: sum
+		sourceColumn: flag_internacao
+
+		annotation SummarizationSetBy = Automatic
+
+	column crm_medico
+		dataType: int64
+		formatString: 0
+		lineageTag: 6da34692-d76b-4ec2-be8a-e6df2e67da7f
+		summarizeBy: none
+		sourceColumn: crm_medico
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fato_atendimento_ps = m
+		mode: import
+		source =
+				let
+				  Origem = Databricks.Catalogs("dbc-e8102efc-4d50.cloud.databricks.com", "/sql/1.0/warehouses/c5a49c517b12935d", [Catalog = null, Database = null, QueryTags = null, EnableAutomaticProxyDiscovery = "enabled", Implementation = "2.0", Protocol = null]),
+				  #"Navegação 1" = Origem{[Name = "projeto_hospital", Kind = "Database"]}[Data],
+				  #"Navegação 2" = #"Navegação 1"{[Name = "hospital_gold", Kind = "Schema"]}[Data],
+				  #"Navegação 3" = #"Navegação 2"{[Name = "fato_atendimento_ps", Kind = "Table"]}[Data]
+				in
+				  #"Navegação 3"
+
+	annotation PBI_ResultType = Table
+

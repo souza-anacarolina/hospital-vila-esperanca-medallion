@@ -1,0 +1,87 @@
+table dim_leito
+	lineageTag: 904cd50c-f2a6-415c-9c86-cb92240c64d4
+
+	column id_leito
+		dataType: string
+		lineageTag: 38c3d0a0-4738-46a8-a491-888780e00edf
+		summarizeBy: none
+		sourceColumn: id_leito
+
+		annotation SummarizationSetBy = Automatic
+
+	column setor
+		dataType: string
+		lineageTag: dbf8383a-f60c-43fb-974e-c7825d01598f
+		summarizeBy: none
+		sourceColumn: setor
+
+		annotation SummarizationSetBy = Automatic
+
+	column andar
+		dataType: int64
+		formatString: 0
+		lineageTag: 0d8eaf2d-a323-4e6f-8566-3c6a77023cfe
+		summarizeBy: sum
+		sourceColumn: andar
+
+		annotation SummarizationSetBy = Automatic
+
+	column quarto
+		dataType: string
+		lineageTag: cf8f1d45-a470-4f67-892b-f9e0752cb99d
+		summarizeBy: none
+		sourceColumn: quarto
+
+		annotation SummarizationSetBy = Automatic
+
+	column tipo_leito
+		dataType: string
+		lineageTag: 38ba85a7-74da-4427-9c95-723630ec3ac9
+		summarizeBy: none
+		sourceColumn: tipo_leito
+
+		annotation SummarizationSetBy = Automatic
+
+	column status_cadastro
+		dataType: string
+		lineageTag: a9db9099-8d5d-4163-944d-0331e5b48c58
+		summarizeBy: none
+		sourceColumn: status_cadastro
+
+		annotation SummarizationSetBy = Automatic
+
+	column data_bloqueio
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 253d889c-1869-4b69-977a-0664f79c16f2
+		summarizeBy: none
+		sourceColumn: data_bloqueio
+
+		variation Variação
+			isDefault
+			relationship: deb173a0-e380-4d74-ac13-41b4b5d3c83b
+			defaultHierarchy: LocalDateTable_f0af455b-f3d0-4614-a1ed-1149e088bc47.'Hierarquia de datas'
+
+		annotation SummarizationSetBy = Automatic
+
+	column motivo_bloqueio
+		dataType: string
+		lineageTag: d2c38afd-ddb0-4f54-ad3d-484983d72769
+		summarizeBy: none
+		sourceColumn: motivo_bloqueio
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_leito = m
+		mode: import
+		source =
+				let
+				  Origem = Databricks.Catalogs("dbc-e8102efc-4d50.cloud.databricks.com", "/sql/1.0/warehouses/c5a49c517b12935d", [Catalog = null, Database = null, QueryTags = null, EnableAutomaticProxyDiscovery = "enabled", Implementation = "2.0", Protocol = null]),
+				  #"Navegação 1" = Origem{[Name = "projeto_hospital", Kind = "Database"]}[Data],
+				  #"Navegação 2" = #"Navegação 1"{[Name = "hospital_gold", Kind = "Schema"]}[Data],
+				  #"Navegação 3" = #"Navegação 2"{[Name = "dim_leito", Kind = "Table"]}[Data]
+				in
+				  #"Navegação 3"
+
+	annotation PBI_ResultType = Table
+

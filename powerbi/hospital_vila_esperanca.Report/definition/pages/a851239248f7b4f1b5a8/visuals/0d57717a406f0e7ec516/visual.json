@@ -1,0 +1,38 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "0d57717a406f0e7ec516",
+  "position": {
+    "x": 10.857965702317058,
+    "y": 0,
+    "z": 0,
+    "height": 1080.3675873805471,
+    "width": 1909.1923026574159,
+    "tabOrder": 0
+  },
+  "visual": {
+    "visualType": "hospital3dVilaEsperanca9472CB71A42F4B23875EEAEBF3E708AE",
+    "query": {
+      "queryState": {
+        "json": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Medidas"
+                    }
+                  },
+                  "Property": "JSON Hospital 3D"
+                }
+              },
+              "queryRef": "_Medidas.JSON Hospital 3D",
+              "nativeQueryRef": "JSON Hospital 3D"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

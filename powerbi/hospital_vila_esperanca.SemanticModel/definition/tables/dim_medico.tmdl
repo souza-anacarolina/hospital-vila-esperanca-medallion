@@ -1,0 +1,49 @@
+table dim_medico
+	lineageTag: 166db49c-1205-419d-8a92-726bb5cb7c1e
+
+	column crm_medico
+		dataType: int64
+		formatString: 0
+		lineageTag: 20b775eb-5d21-4fe4-8c7a-219e61fce3b9
+		summarizeBy: none
+		sourceColumn: crm_medico
+
+		annotation SummarizationSetBy = Automatic
+
+	column nome_medico
+		dataType: string
+		lineageTag: 245e6606-1b0e-4fac-b5e8-3b89ad8e6061
+		summarizeBy: none
+		sourceColumn: nome_medico
+
+		annotation SummarizationSetBy = Automatic
+
+	column especialidade
+		dataType: string
+		lineageTag: 84b60641-9126-41a2-9b01-40d970f069a5
+		summarizeBy: none
+		sourceColumn: especialidade
+
+		annotation SummarizationSetBy = Automatic
+
+	column setor_principal
+		dataType: string
+		lineageTag: 778e34fd-6417-437e-b129-9536c4ec968a
+		summarizeBy: none
+		sourceColumn: setor_principal
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_medico = m
+		mode: import
+		source =
+				let
+				  Origem = Databricks.Catalogs("dbc-e8102efc-4d50.cloud.databricks.com", "/sql/1.0/warehouses/c5a49c517b12935d", [Catalog = null, Database = null, QueryTags = null, EnableAutomaticProxyDiscovery = "enabled", Implementation = "2.0", Protocol = null]),
+				  #"Navegação 1" = Origem{[Name = "projeto_hospital", Kind = "Database"]}[Data],
+				  #"Navegação 2" = #"Navegação 1"{[Name = "hospital_gold", Kind = "Schema"]}[Data],
+				  #"Navegação 3" = #"Navegação 2"{[Name = "dim_medico", Kind = "Table"]}[Data]
+				in
+				  #"Navegação 3"
+
+	annotation PBI_ResultType = Table
+

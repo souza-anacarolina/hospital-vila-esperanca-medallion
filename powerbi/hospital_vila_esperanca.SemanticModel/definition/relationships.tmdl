@@ -1,0 +1,75 @@
+relationship df9dd19e-5633-4c36-9c57-4f1e45d1bd74
+	joinOnDateBehavior: datePartOnly
+	fromColumn: dim_calendario.data
+	toColumn: LocalDateTable_04330f1b-4781-4a0e-bf65-4c92d9fc99a6.Date
+
+relationship f8522ed2-112a-4977-a9d4-7721d8795c4b
+	joinOnDateBehavior: datePartOnly
+	fromColumn: fato_internacao.data_admissao
+	toColumn: LocalDateTable_3d24e1bc-559a-4504-bf60-a37384f7d159.Date
+
+relationship cf9d90c0-97bc-443d-a261-d7847f4807fa
+	joinOnDateBehavior: datePartOnly
+	fromColumn: fato_internacao.data_hora_admissao
+	toColumn: LocalDateTable_872072ec-ef6c-4142-9cf8-0c6ea25fc578.Date
+
+relationship b81c36eb-82fe-4795-9420-389a777a767d
+	joinOnDateBehavior: datePartOnly
+	fromColumn: fato_internacao.data_alta
+	toColumn: LocalDateTable_18f9c83a-9993-4050-acb4-24c9fbae5a04.Date
+
+relationship 19a7e9d2-b38b-4f78-8e9e-0241f5ba2198
+	joinOnDateBehavior: datePartOnly
+	fromColumn: fato_internacao.data_hora_alta
+	toColumn: LocalDateTable_35f82554-666d-4876-b9bc-464d0e333849.Date
+
+relationship deb173a0-e380-4d74-ac13-41b4b5d3c83b
+	joinOnDateBehavior: datePartOnly
+	fromColumn: dim_leito.data_bloqueio
+	toColumn: LocalDateTable_f0af455b-f3d0-4614-a1ed-1149e088bc47.Date
+
+relationship d2fc6866-8713-42dc-a951-6e5068682383
+	joinOnDateBehavior: datePartOnly
+	fromColumn: fato_atendimento_ps.data
+	toColumn: LocalDateTable_fb22be25-7fd2-4d24-9a76-fa7ef9139a77.Date
+
+relationship 973edc45-a3c3-4782-9216-ba4a46ee7091
+	joinOnDateBehavior: datePartOnly
+	fromColumn: fato_censo_diario.data
+	toColumn: LocalDateTable_db3492be-feff-41da-9ee8-82ad85d6ccab.Date
+
+relationship AutoDetected_3d528f4b-4c8b-45d2-9344-95ee9605a7d8
+	fromColumn: fato_internacao.id_paciente
+	toColumn: dim_paciente.id_paciente
+
+relationship AutoDetected_64367154-93b1-4a9e-9b51-5decbe490468
+	fromColumn: fato_atendimento_ps.id_paciente
+	toColumn: dim_paciente.id_paciente
+
+relationship AutoDetected_17cf2631-950c-4dee-8039-7581e0a2df5c
+	fromColumn: fato_internacao.id_leito
+	toColumn: dim_leito.id_leito
+
+relationship AutoDetected_74e0e115-6d29-4f8f-b608-aad6ed03a19a
+	fromColumn: fato_censo_diario.id_leito
+	toColumn: dim_leito.id_leito
+
+relationship AutoDetected_106952d2-5bd8-433e-8b35-6f74caf83e83
+	crossFilteringBehavior: bothDirections
+	fromCardinality: one
+	fromColumn: gold_status_leitos.id_leito
+	toColumn: dim_leito.id_leito
+
+relationship AutoDetected_8b67fc09-140b-4160-a2bb-c7866f345315
+	fromColumn: fato_internacao.crm_medico
+	toColumn: dim_medico.crm_medico
+
+relationship AutoDetected_39d4dc74-544f-47ea-816e-b76df49e3086
+	fromColumn: fato_atendimento_ps.crm_medico
+	toColumn: dim_medico.crm_medico
+
+relationship AutoDetected_0d574239-96e9-45b4-bf95-73f08b6a22bb
+	isActive: false
+	fromColumn: gold_status_leitos.nome_medico
+	toColumn: dim_medico.nome_medico
+

@@ -1,0 +1,194 @@
+// Bem-vindo ao modo de exibição de consulta DAX! Saiba mais sobre consultas DAX em https://aka.ms/dax-queries.
+// Clique com o botão direito do mouse em tabelas, colunas ou medidas no painel de dados para acessar consultas rápidas ou peça ajuda ao Copilot para escrever DAX.
+// =====================================================================
+//  Hospital Vila Esperança · Medidas DAX
+//  COMO USAR (Power BI Desktop):
+//   1. Abra a "Exibição de consulta DAX" (ícone de tabela com "DAX" na lateral esquerda)
+//   2. Cole TODO este arquivo
+//   3. Clique em "Atualizar modelo com alterações" (aparece em cima do DEFINE)
+//      -> as 25 medidas entram de uma vez na tabela _Medidas
+//      (a tabela _Medidas precisa existir antes: Página Inicial > Inserir dados > nome "_Medidas" > Carregar)
+//   4. (Opcional) Clique em Executar para ver os KPIs no resultado
+// =====================================================================
+DEFINE
+
+    // ---------- OCUPAÇÃO (fato_censo_diario) ----------
+    MEASURE _Medidas[Pacientes-dia] = SUM ( fato_censo_diario[ocupado] )
+    MEASURE _Medidas[Leitos-dia] = COUNTROWS ( fato_censo_diario )
+    MEASURE _Medidas[Taxa de Ocupação] = DIVIDE ( [Pacientes-dia], [Leitos-dia] )
+
+    // ---------- INTERNAÇÃO (fato_internacao) ----------
+    MEASURE _Medidas[Internações] = COUNTROWS ( fato_internacao )
+    MEASURE _Medidas[Saídas] =
+        CALCULATE ( COUNTROWS ( fato_internacao ), fato_internacao[flag_em_aberto] = 0 )
+    MEASURE _Medidas[Média de Permanência (dias)] =
+        CALCULATE ( AVERAGE ( fato_internacao[permanencia_dias] ), fato_internacao[flag_em_aberto] = 0 )
+    MEASURE _Medidas[Óbitos] = SUM ( fato_internacao[flag_obito] )
+    MEASURE _Medidas[Taxa de Mortalidade] = DIVIDE ( [Óbitos], [Saídas] )
+    MEASURE _Medidas[Reinternações 30d] = SUM ( fato_internacao[flag_reinternacao_30d] )
+    MEASURE _Medidas[Taxa de Reinternação 30d] = DIVIDE ( [Reinternações 30d], [Internações] )
+    MEASURE _Medidas[Faturamento] = SUM ( fato_internacao[valor_conta] )
+    MEASURE _Medidas[Ticket Médio por Internação] = DIVIDE ( [Faturamento], [Saídas] )
+    MEASURE _Medidas[Giro de Leito] =
+        DIVIDE ( [Saídas], DISTINCTCOUNT ( fato_censo_diario[id_leito] ) )
+    MEASURE _Medidas[Intervalo de Substituição (dias)] =
+        DIVIDE ( [Leitos-dia] - [Pacientes-dia], [Saídas] )
+
+    // ---------- PRONTO-SOCORRO / PRONTUÁRIOS (fato_atendimento_ps) ----------
+    MEASURE _Medidas[Atendimentos PS] = COUNTROWS ( fato_atendimento_ps )
+    MEASURE _Medidas[Tempo Médio Porta-Médico (min)] =
+        AVERAGE ( fato_atendimento_ps[espera_medico_min] )
+    MEASURE _Medidas[% Atendimento na Meta] = AVERAGE ( fato_atendimento_ps[dentro_meta] )
+    MEASURE _Medidas[Taxa de Internação via PS] = AVERAGE ( fato_atendimento_ps[flag_internacao] )
+
+    // ---------- FOTO DO AGORA (gold_status_leitos) ----------
+    MEASURE _Medidas[Leitos Ocupados Agora] =
+        CALCULATE ( COUNTROWS ( gold_status_leitos ), gold_status_leitos[status] = "Ocupado" ) + 0
+    MEASURE _Medidas[Leitos Livres Agora] =
+        CALCULATE ( COUNTROWS ( gold_status_leitos ), gold_status_leitos[status] = "Livre" ) + 0
+    MEASURE _Medidas[Leitos em Higienização] =
+        CALCULATE ( COUNTROWS ( gold_status_leitos ), gold_status_leitos[status] = "Higienização" ) + 0
+    MEASURE _Medidas[Leitos Bloqueados] =
+        CALCULATE ( COUNTROWS ( gold_status_leitos ), gold_status_leitos[status] = "Bloqueado" ) + 0
+    MEASURE _Medidas[Ocupação Atual] =
+        DIVIDE ( [Leitos Ocupados Agora], COUNTROWS ( gold_status_leitos ) - [Leitos Bloqueados] )
+    MEASURE _Medidas[Pacientes em Longa Permanência] =
+        SUM ( gold_status_leitos[flag_longa_permanencia] ) + 0
+
+    // ---------- A MEDIDA DO VISUAL (3D + Visão Gestão) ----------
+    // Monta um texto JSON com KPIs, setores, séries e cada leito. O visual só lê esse texto.
+    // Números vão como inteiros (x10, x1000...) para não ter briga de vírgula/ponto.
+    MEASURE _Medidas[JSON Hospital 3D] =
+        VAR _kpi =
+            "{""ocup"":" & FORMAT ( ROUND ( COALESCE ( [Taxa de Ocupação], 0 ) * 1000, 0 ), "0" )
+                & ",""ocupAgora"":" & FORMAT ( ROUND ( COALESCE ( [Ocupação Atual], 0 ) * 1000, 0 ), "0" )
+                & ",""ocupados"":" & FORMAT ( [Leitos Ocupados Agora], "0" )
+                & ",""livres"":" & FORMAT ( [Leitos Livres Agora], "0" )
+                & ",""higien"":" & FORMAT ( [Leitos em Higienização], "0" )
+                & ",""bloq"":" & FORMAT ( [Leitos Bloqueados], "0" )
+                & ",""longa"":" & FORMAT ( [Pacientes em Longa Permanência], "0" )
+                & ",""perm"":" & FORMAT ( ROUND ( COALESCE ( [Média de Permanência (dias)], 0 ) * 10, 0 ), "0" )
+                & ",""mort"":" & FORMAT ( ROUND ( COALESCE ( [Taxa de Mortalidade], 0 ) * 10000, 0 ), "0" )
+                & ",""reint"":" & FORMAT ( ROUND ( COALESCE ( [Taxa de Reinternação 30d], 0 ) * 10000, 0 ), "0" )
+                & ",""portaMed"":" & FORMAT ( ROUND ( COALESCE ( [Tempo Médio Porta-Médico (min)], 0 ) * 10, 0 ), "0" )
+                & ",""meta"":" & FORMAT ( ROUND ( COALESCE ( [% Atendimento na Meta], 0 ) * 1000, 0 ), "0" )
+                & ",""ps"":" & FORMAT ( COALESCE ( [Atendimentos PS], 0 ), "0" )
+                & ",""internacoes"":" & FORMAT ( COALESCE ( [Internações], 0 ), "0" )
+                & ",""saidas"":" & FORMAT ( COALESCE ( [Saídas], 0 ), "0" )
+                & ",""fat"":" & FORMAT ( ROUND ( COALESCE ( [Faturamento], 0 ), 0 ), "0" )
+                & ",""ticket"":" & FORMAT ( ROUND ( COALESCE ( [Ticket Médio por Internação], 0 ), 0 ), "0" )
+                & ",""giro"":" & FORMAT ( ROUND ( COALESCE ( [Giro de Leito], 0 ) * 10, 0 ), "0" )
+                & ",""isub"":" & FORMAT ( ROUND ( COALESCE ( [Intervalo de Substituição (dias)], 0 ) * 10, 0 ), "0" )
+                & ",""convPS"":" & FORMAT ( ROUND ( COALESCE ( [Taxa de Internação via PS], 0 ) * 1000, 0 ), "0" )
+                & "}"
+        VAR _serie =
+            CONCATENATEX (
+                VALUES ( dim_calendario[ano_mes] ),
+                "{""m"":""" & dim_calendario[ano_mes]
+                    & """,""v"":" & FORMAT ( ROUND ( COALESCE ( [Taxa de Ocupação], 0 ) * 1000, 0 ), "0" )
+                    & ",""n"":" & FORMAT ( COALESCE ( [Internações], 0 ), "0" )
+                    & ",""fat"":" & FORMAT ( ROUND ( COALESCE ( [Faturamento], 0 ), 0 ), "0" )
+                    & ",""pmed"":" & FORMAT ( ROUND ( COALESCE ( [Tempo Médio Porta-Médico (min)], 0 ) * 10, 0 ), "0" )
+                    & "}",
+                ",", dim_calendario[ano_mes], ASC
+            )
+        VAR _setores =
+            CONCATENATEX (
+                VALUES ( dim_leito[setor] ),
+                "{""s"":""" & dim_leito[setor]
+                    & """,""oc"":" & FORMAT ( ROUND ( COALESCE ( [Taxa de Ocupação], 0 ) * 1000, 0 ), "0" )
+                    & ",""pm"":" & FORMAT ( ROUND ( COALESCE ( [Média de Permanência (dias)], 0 ) * 10, 0 ), "0" )
+                    & ",""mort"":" & FORMAT ( ROUND ( COALESCE ( [Taxa de Mortalidade], 0 ) * 10000, 0 ), "0" )
+                    & ",""reint"":" & FORMAT ( ROUND ( COALESCE ( [Taxa de Reinternação 30d], 0 ) * 10000, 0 ), "0" )
+                    & ",""giro"":" & FORMAT ( ROUND ( COALESCE ( [Giro de Leito], 0 ) * 10, 0 ), "0" )
+                    & ",""isub"":" & FORMAT ( ROUND ( COALESCE ( [Intervalo de Substituição (dias)], 0 ) * 10, 0 ), "0" )
+                    & ",""fat"":" & FORMAT ( ROUND ( COALESCE ( [Faturamento], 0 ), 0 ), "0" )
+                    & ",""n"":" & FORMAT ( COALESCE ( [Internações], 0 ), "0" )
+                    & "}",
+                ","
+            )
+        VAR _risco =
+            CONCATENATEX (
+                VALUES ( fato_atendimento_ps[classificacao_risco] ),
+                "{""c"":""" & fato_atendimento_ps[classificacao_risco]
+                    & """,""n"":" & FORMAT ( COALESCE ( [Atendimentos PS], 0 ), "0" )
+                    & ",""e"":" & FORMAT ( ROUND ( COALESCE ( [Tempo Médio Porta-Médico (min)], 0 ) * 10, 0 ), "0" )
+                    & ",""mt"":" & FORMAT ( ROUND ( COALESCE ( [% Atendimento na Meta], 0 ) * 1000, 0 ), "0" )
+                    & "}",
+                ","
+            )
+        VAR _horas =
+            CONCATENATEX (
+                VALUES ( fato_atendimento_ps[hora_chegada] ),
+                "{""h"":" & FORMAT ( fato_atendimento_ps[hora_chegada], "0" )
+                    & ",""n"":" & FORMAT ( COALESCE ( [Atendimentos PS], 0 ), "0" )
+                    & ",""e"":" & FORMAT ( ROUND ( COALESCE ( [Tempo Médio Porta-Médico (min)], 0 ) * 10, 0 ), "0" )
+                    & "}",
+                ",", fato_atendimento_ps[hora_chegada], ASC
+            )
+        VAR _cids =
+            CONCATENATEX (
+                TOPN ( 8, VALUES ( fato_internacao[cid_principal] ), [Internações], DESC ),
+                "{""c"":""" & fato_internacao[cid_principal]
+                    & """,""n"":" & FORMAT ( COALESCE ( [Internações], 0 ), "0" )
+                    & ",""pm"":" & FORMAT ( ROUND ( COALESCE ( [Média de Permanência (dias)], 0 ) * 10, 0 ), "0" )
+                    & ",""fat"":" & FORMAT ( ROUND ( COALESCE ( [Faturamento], 0 ), 0 ), "0" )
+                    & "}",
+                ",", [Internações], DESC
+            )
+        VAR _conv =
+            CONCATENATEX (
+                VALUES ( dim_paciente[convenio] ),
+                "{""c"":""" & dim_paciente[convenio]
+                    & """,""n"":" & FORMAT ( COALESCE ( [Internações], 0 ), "0" )
+                    & ",""fat"":" & FORMAT ( ROUND ( COALESCE ( [Faturamento], 0 ), 0 ), "0" )
+                    & "}",
+                ","
+            )
+        VAR _origem =
+            CONCATENATEX (
+                VALUES ( fato_internacao[origem] ),
+                "{""o"":""" & fato_internacao[origem] & """,""n"":" & FORMAT ( COALESCE ( [Internações], 0 ), "0" ) & "}",
+                ","
+            )
+        VAR _leitos =
+            CONCATENATEX (
+                gold_status_leitos,
+                "{""id"":""" & gold_status_leitos[id_leito]
+                    & """,""s"":""" & gold_status_leitos[setor]
+                    & """,""a"":" & FORMAT ( gold_status_leitos[andar], "0" )
+                    & ",""o"":" & FORMAT ( gold_status_leitos[ordem], "0" )
+                    & ",""q"":""" & gold_status_leitos[quarto]
+                    & """,""st"":""" & gold_status_leitos[status]
+                    & """,""p"":""" & gold_status_leitos[iniciais]
+                    & """,""i"":" & FORMAT ( COALESCE ( gold_status_leitos[idade], 0 ), "0" )
+                    & ",""d"":" & FORMAT ( ROUND ( COALESCE ( gold_status_leitos[dias_internado], 0 ) * 10, 0 ), "0" )
+                    & ",""m"":""" & gold_status_leitos[nome_medico]
+                    & """,""c"":""" & gold_status_leitos[cid_principal]
+                    & """,""mb"":""" & gold_status_leitos[motivo_bloqueio]
+                    & """,""lp"":" & FORMAT ( COALESCE ( gold_status_leitos[flag_longa_permanencia], 0 ), "0" )
+                    & "}",
+                ",",
+                gold_status_leitos[andar], ASC,
+                gold_status_leitos[ordem], ASC
+            )
+        RETURN
+            "{""kpi"":" & _kpi
+                & ",""serie"":[" & _serie & "]"
+                & ",""setores"":[" & _setores & "]"
+                & ",""risco"":[" & _risco & "]"
+                & ",""horas"":[" & _horas & "]"
+                & ",""cids"":[" & _cids & "]"
+                & ",""conv"":[" & _conv & "]"
+                & ",""origem"":[" & _origem & "]"
+                & ",""leitos"":[" & _leitos & "]}"
+
+EVALUATE
+ROW (
+    "Taxa de Ocupação", [Taxa de Ocupação],
+    "Média de Permanência (dias)", [Média de Permanência (dias)],
+    "Taxa de Mortalidade", [Taxa de Mortalidade],
+    "Tempo Médio Porta-Médico (min)", [Tempo Médio Porta-Médico (min)],
+    "Ocupação Atual", [Ocupação Atual],
+    "Tamanho do JSON", LEN ( [JSON Hospital 3D] )
+)

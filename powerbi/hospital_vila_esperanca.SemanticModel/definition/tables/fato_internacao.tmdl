@@ -1,0 +1,182 @@
+table fato_internacao
+	lineageTag: 1b8a6844-9787-4bac-8524-48668f6e45c4
+
+	column id_internacao
+		dataType: int64
+		formatString: 0
+		lineageTag: 4678e065-762a-4eb5-953e-7e89d10f07e8
+		summarizeBy: sum
+		sourceColumn: id_internacao
+
+		annotation SummarizationSetBy = Automatic
+
+	column id_paciente
+		dataType: int64
+		formatString: 0
+		lineageTag: f1799f69-ce0f-46af-8b0f-139c5805d03f
+		summarizeBy: none
+		sourceColumn: id_paciente
+
+		annotation SummarizationSetBy = Automatic
+
+	column id_leito
+		dataType: string
+		lineageTag: 46708dc7-f2c5-4ec5-bbaa-d13103f97ebf
+		summarizeBy: none
+		sourceColumn: id_leito
+
+		annotation SummarizationSetBy = Automatic
+
+	column crm_medico
+		dataType: int64
+		formatString: 0
+		lineageTag: 7c233b78-308f-4ff9-92c4-bc1e4610ee2f
+		summarizeBy: none
+		sourceColumn: crm_medico
+
+		annotation SummarizationSetBy = Automatic
+
+	column data_admissao
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 3b6f6d13-015e-4326-bd2f-6252ce93e9ab
+		summarizeBy: none
+		sourceColumn: data_admissao
+
+		variation Variação
+			isDefault
+			relationship: f8522ed2-112a-4977-a9d4-7721d8795c4b
+			defaultHierarchy: LocalDateTable_3d24e1bc-559a-4504-bf60-a37384f7d159.'Hierarquia de datas'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column data_hora_admissao
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: ffa4471c-deb0-4572-bff3-a9260fda2693
+		summarizeBy: none
+		sourceColumn: data_hora_admissao
+
+		variation Variação
+			isDefault
+			relationship: cf9d90c0-97bc-443d-a261-d7847f4807fa
+			defaultHierarchy: LocalDateTable_872072ec-ef6c-4142-9cf8-0c6ea25fc578.'Hierarquia de datas'
+
+		annotation SummarizationSetBy = Automatic
+
+	column data_alta
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: a60e440c-8ea0-4b56-896e-5b6322f58239
+		summarizeBy: none
+		sourceColumn: data_alta
+
+		variation Variação
+			isDefault
+			relationship: b81c36eb-82fe-4795-9420-389a777a767d
+			defaultHierarchy: LocalDateTable_18f9c83a-9993-4050-acb4-24c9fbae5a04.'Hierarquia de datas'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column data_hora_alta
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 5d58d6d6-d12d-44c7-803b-72ffe5300a83
+		summarizeBy: none
+		sourceColumn: data_hora_alta
+
+		variation Variação
+			isDefault
+			relationship: 19a7e9d2-b38b-4f78-8e9e-0241f5ba2198
+			defaultHierarchy: LocalDateTable_35f82554-666d-4876-b9bc-464d0e333849.'Hierarquia de datas'
+
+		annotation SummarizationSetBy = Automatic
+
+	column permanencia_dias
+		dataType: double
+		lineageTag: 188a254d-ae3a-4e8c-b2e2-0be0d7e14958
+		summarizeBy: sum
+		sourceColumn: permanencia_dias
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column origem
+		dataType: string
+		lineageTag: e8ff9abc-b0d6-4472-9e44-a7ed95382511
+		summarizeBy: none
+		sourceColumn: origem
+
+		annotation SummarizationSetBy = Automatic
+
+	column cid_principal
+		dataType: string
+		lineageTag: e6a9ce95-a712-4835-ae90-d92569da4219
+		summarizeBy: none
+		sourceColumn: cid_principal
+
+		annotation SummarizationSetBy = Automatic
+
+	column tipo_alta
+		dataType: string
+		lineageTag: e11af133-c605-4456-8db8-601da4959fec
+		summarizeBy: none
+		sourceColumn: tipo_alta
+
+		annotation SummarizationSetBy = Automatic
+
+	column valor_conta
+		dataType: double
+		lineageTag: ee6aaa45-464c-4a4f-9766-aece7c6d34fe
+		summarizeBy: sum
+		sourceColumn: valor_conta
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column flag_obito
+		dataType: int64
+		formatString: 0
+		lineageTag: 95ded78d-86ce-4fbd-ae3d-f0567ac23e53
+		summarizeBy: sum
+		sourceColumn: flag_obito
+
+		annotation SummarizationSetBy = Automatic
+
+	column flag_reinternacao_30d
+		dataType: int64
+		formatString: 0
+		lineageTag: c8ca8a6e-9302-4b48-bec5-25e16524871c
+		summarizeBy: sum
+		sourceColumn: flag_reinternacao_30d
+
+		annotation SummarizationSetBy = Automatic
+
+	column flag_em_aberto
+		dataType: int64
+		formatString: 0
+		lineageTag: 0c63d2bc-63f4-4c8c-ab1a-e6118bd0d01c
+		summarizeBy: sum
+		sourceColumn: flag_em_aberto
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fato_internacao = m
+		mode: import
+		source =
+				let
+				  Origem = Databricks.Catalogs("dbc-e8102efc-4d50.cloud.databricks.com", "/sql/1.0/warehouses/c5a49c517b12935d", [Catalog = null, Database = null, QueryTags = null, EnableAutomaticProxyDiscovery = "enabled", Implementation = "2.0", Protocol = null]),
+				  #"Navegação 1" = Origem{[Name = "projeto_hospital", Kind = "Database"]}[Data],
+				  #"Navegação 2" = #"Navegação 1"{[Name = "hospital_gold", Kind = "Schema"]}[Data],
+				  #"Navegação 3" = #"Navegação 2"{[Name = "fato_internacao", Kind = "Table"]}[Data]
+				in
+				  #"Navegação 3"
+
+	annotation PBI_ResultType = Table
+

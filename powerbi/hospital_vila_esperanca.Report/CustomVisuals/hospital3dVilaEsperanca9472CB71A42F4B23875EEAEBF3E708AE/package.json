@@ -1,0 +1,29 @@
+{
+  "version": "1.0.0.0",
+  "author": {
+    "name": "Mayke Ribeiro · Favela dos Dados",
+    "email": "mayke.ribeiro.b@gmail.com"
+  },
+  "resources": [
+    {
+      "resourceId": "rId0",
+      "sourceType": 5,
+      "file": "resources/hospital3dVilaEsperanca9472CB71A42F4B23875EEAEBF3E708AE.pbiviz.json"
+    }
+  ],
+  "visual": {
+    "guid": "hospital3dVilaEsperanca9472CB71A42F4B23875EEAEBF3E708AE",
+    "name": "hospital3dVilaEsperanca",
+    "displayName": "Hospital 3D · Gestão de Leitos",
+    "version": "1.0.0.0",
+    "description": "Hospital em 3D (Three.js) com status de cada leito, KPIs hospitalares e foco por andar. Recebe a medida [JSON Hospital 3D].",
+    "supportUrl": "https://youtube.com/@faveladosdados",
+    "gitHubUrl": "",
+    "visualClassName": "Visual"
+  },
+  "metadata": {
+    "pbivizjson": {
+      "resourceId": "rId0"
+    }
+  }
+}

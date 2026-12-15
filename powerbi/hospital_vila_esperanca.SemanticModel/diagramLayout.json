@@ -1,0 +1,138 @@
+{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "scrollPosition": {
+        "x": 736.79998779296875,
+        "y": 300
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 1526.0197946427411,
+            "y": 560.62882521552342
+          },
+          "nodeIndex": "dim_calendario",
+          "nodeLineageTag": "069995e3-3742-4803-83eb-390164edf5bd",
+          "size": {
+            "height": 224,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 334.24306170337047,
+            "y": 276.38668306792414
+          },
+          "nodeIndex": "dim_leito",
+          "nodeLineageTag": "904cd50c-f2a6-415c-9c86-cb92240c64d4",
+          "size": {
+            "height": 272,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 961.75116456294893,
+            "y": 75.3331040947354
+          },
+          "nodeIndex": "dim_medico",
+          "nodeLineageTag": "166db49c-1205-419d-8a92-726bb5cb7c1e",
+          "size": {
+            "height": 176,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1038.8004349065432,
+            "y": 573.25765043104684
+          },
+          "nodeIndex": "dim_paciente",
+          "nodeLineageTag": "66ec9a73-41c3-4fc0-8833-f4d0b5006f70",
+          "size": {
+            "height": 248,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1296.0197946427411,
+            "y": 216.58970483700114
+          },
+          "nodeIndex": "fato_atendimento_ps",
+          "nodeLineageTag": "dfb2515a-ed04-4258-82be-8477fb126f01",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 50,
+            "y": 367.40862865608352
+          },
+          "nodeIndex": "fato_censo_diario",
+          "nodeLineageTag": "5649e7b8-f7b5-4888-818e-5ee297e49e03",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 749.53550107248566,
+            "y": 307.28503392002619
+          },
+          "nodeIndex": "fato_internacao",
+          "nodeLineageTag": "1b8a6844-9787-4bac-8524-48668f6e45c4",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 624.1108808863512,
+            "y": -50
+          },
+          "nodeIndex": "gold_status_leitos",
+          "nodeLineageTag": "15e3cc1a-07a8-468f-b450-93942794fd89",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1764.0197946427411,
+            "y": 383.62882521552342
+          },
+          "nodeIndex": "_Medidas",
+          "size": {
+            "height": 104,
+            "width": 234
+          },
+          "zIndex": 0
+        }
+      ],
+      "name": "Todas as tabelas",
+      "zoomValue": 100,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    }
+  ],
+  "selectedDiagram": "Todas as tabelas",
+  "defaultDiagram": "Todas as tabelas"
+}

@@ -1,0 +1,292 @@
+table _Medidas
+	lineageTag: a80948f8-380c-4799-82ab-0e0cb371ac68
+
+	measure Pacientes-dia = SUM ( fato_censo_diario[ocupado] )
+		formatString: 0
+		lineageTag: 13fee83f-575d-4eaa-8c88-668fac0648f7
+
+	measure Leitos-dia = COUNTROWS ( fato_censo_diario )
+		formatString: 0
+		lineageTag: 225b81ce-7c57-4bec-999f-98f5c47e048a
+
+	measure 'Taxa de Ocupação' = DIVIDE ( [Pacientes-dia], [Leitos-dia] )
+		lineageTag: 2badfcc8-9f0f-4126-a5e1-596616733725
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure Internações = COUNTROWS ( fato_internacao )
+		formatString: 0
+		lineageTag: e8900dee-7638-48e6-bd16-d2b0fc9b01b7
+
+	measure Saídas = ```
+			
+			        CALCULATE ( COUNTROWS ( fato_internacao ), fato_internacao[flag_em_aberto] = 0 )
+			```
+		formatString: 0
+		lineageTag: 2efcc45e-baea-4f2a-a059-1bb44fc292c0
+
+	measure 'Média de Permanência (dias)' = ```
+			
+			        CALCULATE ( AVERAGE ( fato_internacao[permanencia_dias] ), fato_internacao[flag_em_aberto] = 0 )
+			```
+		lineageTag: e41c5055-4a3b-41b4-9c3a-73d7236b0e58
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure Óbitos = SUM ( fato_internacao[flag_obito] )
+		formatString: 0
+		lineageTag: de926dfd-022f-4a17-a0db-6fbf3799dad6
+
+	measure 'Taxa de Mortalidade' = DIVIDE ( [Óbitos], [Saídas] )
+		lineageTag: 53a8c88b-1b52-4e38-ab6e-0380c8d1678f
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Reinternações 30d' = SUM ( fato_internacao[flag_reinternacao_30d] )
+		formatString: 0
+		lineageTag: 62481264-d01d-4110-9694-b63041da0040
+
+	measure 'Taxa de Reinternação 30d' = DIVIDE ( [Reinternações 30d], [Internações] )
+		lineageTag: 76e7758f-37c5-4924-972b-3512d3036a05
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure Faturamento = SUM ( fato_internacao[valor_conta] )
+		lineageTag: 05ca27e2-e488-433b-8d34-8e6fe70429ec
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Ticket Médio por Internação' = DIVIDE ( [Faturamento], [Saídas] )
+		lineageTag: 2dee18fb-fc47-4516-8a43-3cf1253af9ad
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Giro de Leito' = ```
+			
+			        DIVIDE ( [Saídas], DISTINCTCOUNT ( fato_censo_diario[id_leito] ) )
+			```
+		lineageTag: 6e23ccd1-76c5-4dbd-9c63-d19d225d3da7
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Intervalo de Substituição (dias)' = ```
+			
+			        DIVIDE ( [Leitos-dia] - [Pacientes-dia], [Saídas] )
+			```
+		lineageTag: 377adfa8-f1d0-47f0-8c6c-f8e23302e3e7
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Atendimentos PS' = COUNTROWS ( fato_atendimento_ps )
+		formatString: 0
+		lineageTag: c4f90525-e5bc-4612-84ac-37c137d58f05
+
+	measure 'Tempo Médio Porta-Médico (min)' = ```
+			
+			        AVERAGE ( fato_atendimento_ps[espera_medico_min] )
+			```
+		lineageTag: f28ce974-b9a9-4785-8e93-32c1d2452646
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure '% Atendimento na Meta' = AVERAGE ( fato_atendimento_ps[dentro_meta] )
+		lineageTag: b0f06608-325e-4a78-a4ef-9f859967564b
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Taxa de Internação via PS' = AVERAGE ( fato_atendimento_ps[flag_internacao] )
+		lineageTag: 18bfe338-d39c-413d-ad22-27b236e3aadf
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Leitos Ocupados Agora' = ```
+			
+			        CALCULATE ( COUNTROWS ( gold_status_leitos ), gold_status_leitos[status] = "Ocupado" ) + 0
+			```
+		formatString: 0
+		lineageTag: b9307f30-1c79-4c97-b491-711b562dcec7
+
+	measure 'Leitos Livres Agora' = ```
+			
+			        CALCULATE ( COUNTROWS ( gold_status_leitos ), gold_status_leitos[status] = "Livre" ) + 0
+			```
+		formatString: 0
+		lineageTag: 3f344544-c446-4c36-a314-f6735310c6e6
+
+	measure 'Leitos em Higienização' = ```
+			
+			        CALCULATE ( COUNTROWS ( gold_status_leitos ), gold_status_leitos[status] = "Higienização" ) + 0
+			```
+		formatString: 0
+		lineageTag: a4050c48-be15-41cb-ac9f-f01f5d4176d7
+
+	measure 'Leitos Bloqueados' = ```
+			
+			        CALCULATE ( COUNTROWS ( gold_status_leitos ), gold_status_leitos[status] = "Bloqueado" ) + 0
+			```
+		formatString: 0
+		lineageTag: 54f05f66-5e6e-41dc-8f45-b6a8f36bfcdd
+
+	measure 'Ocupação Atual' = ```
+			
+			        DIVIDE ( [Leitos Ocupados Agora], COUNTROWS ( gold_status_leitos ) - [Leitos Bloqueados] )
+			```
+		lineageTag: 64ae1a51-be00-4bbf-be25-b34b18f20417
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Pacientes em Longa Permanência' = ```
+			
+			        SUM ( gold_status_leitos[flag_longa_permanencia] ) + 0
+			```
+		formatString: 0
+		lineageTag: fe46af18-4298-4d37-a4e9-0269ac8bc056
+
+	measure 'JSON Hospital 3D' = ```
+			
+			        VAR _kpi =
+			            "{""ocup"":" & FORMAT ( ROUND ( COALESCE ( [Taxa de Ocupação], 0 ) * 1000, 0 ), "0" )
+			                & ",""ocupAgora"":" & FORMAT ( ROUND ( COALESCE ( [Ocupação Atual], 0 ) * 1000, 0 ), "0" )
+			                & ",""ocupados"":" & FORMAT ( [Leitos Ocupados Agora], "0" )
+			                & ",""livres"":" & FORMAT ( [Leitos Livres Agora], "0" )
+			                & ",""higien"":" & FORMAT ( [Leitos em Higienização], "0" )
+			                & ",""bloq"":" & FORMAT ( [Leitos Bloqueados], "0" )
+			                & ",""longa"":" & FORMAT ( [Pacientes em Longa Permanência], "0" )
+			                & ",""perm"":" & FORMAT ( ROUND ( COALESCE ( [Média de Permanência (dias)], 0 ) * 10, 0 ), "0" )
+			                & ",""mort"":" & FORMAT ( ROUND ( COALESCE ( [Taxa de Mortalidade], 0 ) * 10000, 0 ), "0" )
+			                & ",""reint"":" & FORMAT ( ROUND ( COALESCE ( [Taxa de Reinternação 30d], 0 ) * 10000, 0 ), "0" )
+			                & ",""portaMed"":" & FORMAT ( ROUND ( COALESCE ( [Tempo Médio Porta-Médico (min)], 0 ) * 10, 0 ), "0" )
+			                & ",""meta"":" & FORMAT ( ROUND ( COALESCE ( [% Atendimento na Meta], 0 ) * 1000, 0 ), "0" )
+			                & ",""ps"":" & FORMAT ( COALESCE ( [Atendimentos PS], 0 ), "0" )
+			                & ",""internacoes"":" & FORMAT ( COALESCE ( [Internações], 0 ), "0" )
+			                & ",""saidas"":" & FORMAT ( COALESCE ( [Saídas], 0 ), "0" )
+			                & ",""fat"":" & FORMAT ( ROUND ( COALESCE ( [Faturamento], 0 ), 0 ), "0" )
+			                & ",""ticket"":" & FORMAT ( ROUND ( COALESCE ( [Ticket Médio por Internação], 0 ), 0 ), "0" )
+			                & ",""giro"":" & FORMAT ( ROUND ( COALESCE ( [Giro de Leito], 0 ) * 10, 0 ), "0" )
+			                & ",""isub"":" & FORMAT ( ROUND ( COALESCE ( [Intervalo de Substituição (dias)], 0 ) * 10, 0 ), "0" )
+			                & ",""convPS"":" & FORMAT ( ROUND ( COALESCE ( [Taxa de Internação via PS], 0 ) * 1000, 0 ), "0" )
+			                & "}"
+			        VAR _serie =
+			            CONCATENATEX (
+			                VALUES ( dim_calendario[ano_mes] ),
+			                "{""m"":""" & dim_calendario[ano_mes]
+			                    & """,""v"":" & FORMAT ( ROUND ( COALESCE ( [Taxa de Ocupação], 0 ) * 1000, 0 ), "0" )
+			                    & ",""n"":" & FORMAT ( COALESCE ( [Internações], 0 ), "0" )
+			                    & ",""fat"":" & FORMAT ( ROUND ( COALESCE ( [Faturamento], 0 ), 0 ), "0" )
+			                    & ",""pmed"":" & FORMAT ( ROUND ( COALESCE ( [Tempo Médio Porta-Médico (min)], 0 ) * 10, 0 ), "0" )
+			                    & "}",
+			                ",", dim_calendario[ano_mes], ASC
+			            )
+			        VAR _setores =
+			            CONCATENATEX (
+			                VALUES ( dim_leito[setor] ),
+			                "{""s"":""" & dim_leito[setor]
+			                    & """,""oc"":" & FORMAT ( ROUND ( COALESCE ( [Taxa de Ocupação], 0 ) * 1000, 0 ), "0" )
+			                    & ",""pm"":" & FORMAT ( ROUND ( COALESCE ( [Média de Permanência (dias)], 0 ) * 10, 0 ), "0" )
+			                    & ",""mort"":" & FORMAT ( ROUND ( COALESCE ( [Taxa de Mortalidade], 0 ) * 10000, 0 ), "0" )
+			                    & ",""reint"":" & FORMAT ( ROUND ( COALESCE ( [Taxa de Reinternação 30d], 0 ) * 10000, 0 ), "0" )
+			                    & ",""giro"":" & FORMAT ( ROUND ( COALESCE ( [Giro de Leito], 0 ) * 10, 0 ), "0" )
+			                    & ",""isub"":" & FORMAT ( ROUND ( COALESCE ( [Intervalo de Substituição (dias)], 0 ) * 10, 0 ), "0" )
+			                    & ",""fat"":" & FORMAT ( ROUND ( COALESCE ( [Faturamento], 0 ), 0 ), "0" )
+			                    & ",""n"":" & FORMAT ( COALESCE ( [Internações], 0 ), "0" )
+			                    & "}",
+			                ","
+			            )
+			        VAR _risco =
+			            CONCATENATEX (
+			                VALUES ( fato_atendimento_ps[classificacao_risco] ),
+			                "{""c"":""" & fato_atendimento_ps[classificacao_risco]
+			                    & """,""n"":" & FORMAT ( COALESCE ( [Atendimentos PS], 0 ), "0" )
+			                    & ",""e"":" & FORMAT ( ROUND ( COALESCE ( [Tempo Médio Porta-Médico (min)], 0 ) * 10, 0 ), "0" )
+			                    & ",""mt"":" & FORMAT ( ROUND ( COALESCE ( [% Atendimento na Meta], 0 ) * 1000, 0 ), "0" )
+			                    & "}",
+			                ","
+			            )
+			        VAR _horas =
+			            CONCATENATEX (
+			                VALUES ( fato_atendimento_ps[hora_chegada] ),
+			                "{""h"":" & FORMAT ( fato_atendimento_ps[hora_chegada], "0" )
+			                    & ",""n"":" & FORMAT ( COALESCE ( [Atendimentos PS], 0 ), "0" )
+			                    & ",""e"":" & FORMAT ( ROUND ( COALESCE ( [Tempo Médio Porta-Médico (min)], 0 ) * 10, 0 ), "0" )
+			                    & "}",
+			                ",", fato_atendimento_ps[hora_chegada], ASC
+			            )
+			        VAR _cids =
+			            CONCATENATEX (
+			                TOPN ( 8, VALUES ( fato_internacao[cid_principal] ), [Internações], DESC ),
+			                "{""c"":""" & fato_internacao[cid_principal]
+			                    & """,""n"":" & FORMAT ( COALESCE ( [Internações], 0 ), "0" )
+			                    & ",""pm"":" & FORMAT ( ROUND ( COALESCE ( [Média de Permanência (dias)], 0 ) * 10, 0 ), "0" )
+			                    & ",""fat"":" & FORMAT ( ROUND ( COALESCE ( [Faturamento], 0 ), 0 ), "0" )
+			                    & "}",
+			                ",", [Internações], DESC
+			            )
+			        VAR _conv =
+			            CONCATENATEX (
+			                VALUES ( dim_paciente[convenio] ),
+			                "{""c"":""" & dim_paciente[convenio]
+			                    & """,""n"":" & FORMAT ( COALESCE ( [Internações], 0 ), "0" )
+			                    & ",""fat"":" & FORMAT ( ROUND ( COALESCE ( [Faturamento], 0 ), 0 ), "0" )
+			                    & "}",
+			                ","
+			            )
+			        VAR _origem =
+			            CONCATENATEX (
+			                VALUES ( fato_internacao[origem] ),
+			                "{""o"":""" & fato_internacao[origem] & """,""n"":" & FORMAT ( COALESCE ( [Internações], 0 ), "0" ) & "}",
+			                ","
+			            )
+			        VAR _leitos =
+			            CONCATENATEX (
+			                gold_status_leitos,
+			                "{""id"":""" & gold_status_leitos[id_leito]
+			                    & """,""s"":""" & gold_status_leitos[setor]
+			                    & """,""a"":" & FORMAT ( gold_status_leitos[andar], "0" )
+			                    & ",""o"":" & FORMAT ( gold_status_leitos[ordem], "0" )
+			                    & ",""q"":""" & gold_status_leitos[quarto]
+			                    & """,""st"":""" & gold_status_leitos[status]
+			                    & """,""p"":""" & gold_status_leitos[iniciais]
+			                    & """,""i"":" & FORMAT ( COALESCE ( gold_status_leitos[idade], 0 ), "0" )
+			                    & ",""d"":" & FORMAT ( ROUND ( COALESCE ( gold_status_leitos[dias_internado], 0 ) * 10, 0 ), "0" )
+			                    & ",""m"":""" & gold_status_leitos[nome_medico]
+			                    & """,""c"":""" & gold_status_leitos[cid_principal]
+			                    & """,""mb"":""" & gold_status_leitos[motivo_bloqueio]
+			                    & """,""lp"":" & FORMAT ( COALESCE ( gold_status_leitos[flag_longa_permanencia], 0 ), "0" )
+			                    & "}",
+			                ",",
+			                gold_status_leitos[andar], ASC,
+			                gold_status_leitos[ordem], ASC
+			            )
+			        RETURN
+			            "{""kpi"":" & _kpi
+			                & ",""serie"":[" & _serie & "]"
+			                & ",""setores"":[" & _setores & "]"
+			                & ",""risco"":[" & _risco & "]"
+			                & ",""horas"":[" & _horas & "]"
+			                & ",""cids"":[" & _cids & "]"
+			                & ",""conv"":[" & _conv & "]"
+			                & ",""origem"":[" & _origem & "]"
+			                & ",""leitos"":[" & _leitos & "]}"
+			```
+		lineageTag: 632d8d68-ddfd-4cae-a228-b6415f7a4f02
+
+	column 'Coluna 1'
+		dataType: string
+		lineageTag: 19702c2f-c3e5-4498-bb84-2a2fbe3a665f
+		summarizeBy: none
+		sourceColumn: Coluna 1
+
+		annotation SummarizationSetBy = Automatic
+
+	partition _Medidas = m
+		mode: import
+		source =
+				let
+				  Origem = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i44FAA==", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [#"Coluna 1" = _t])
+				in
+				  Origem
+
+	changedProperty = Name
+
+	annotation PBI_ResultType = Table
+

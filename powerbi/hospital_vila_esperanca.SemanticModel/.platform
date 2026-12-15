@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "hospital_vila_esperanca"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "80c6f434-cdb9-4143-8785-c9edc6be904b"
+  }
+}

@@ -1,0 +1,74 @@
+table dim_paciente
+	lineageTag: 66ec9a73-41c3-4fc0-8833-f4d0b5006f70
+
+	column id_paciente
+		dataType: int64
+		formatString: 0
+		lineageTag: 7addd602-5c7b-4d75-841d-f9adf3cbef1b
+		summarizeBy: none
+		sourceColumn: id_paciente
+
+		annotation SummarizationSetBy = Automatic
+
+	column iniciais
+		dataType: string
+		lineageTag: 07fbf062-b347-4786-86f6-05c3c5b1c4fd
+		summarizeBy: none
+		sourceColumn: iniciais
+
+		annotation SummarizationSetBy = Automatic
+
+	column sexo
+		dataType: string
+		lineageTag: 4439430a-50bd-411b-9891-06d2dfd887ad
+		summarizeBy: none
+		sourceColumn: sexo
+
+		annotation SummarizationSetBy = Automatic
+
+	column idade
+		dataType: int64
+		formatString: 0
+		lineageTag: 43b92f3b-d651-4ba9-b48e-8240057b8f8a
+		summarizeBy: sum
+		sourceColumn: idade
+
+		annotation SummarizationSetBy = Automatic
+
+	column faixa_etaria
+		dataType: string
+		lineageTag: fa8cf3eb-2202-4e92-a78d-46cd8c0101fe
+		summarizeBy: none
+		sourceColumn: faixa_etaria
+
+		annotation SummarizationSetBy = Automatic
+
+	column convenio
+		dataType: string
+		lineageTag: 0d43265a-48b6-46d0-82e1-14e14de8f98a
+		summarizeBy: none
+		sourceColumn: convenio
+
+		annotation SummarizationSetBy = Automatic
+
+	column cidade
+		dataType: string
+		lineageTag: 8a199781-b78e-45df-8034-2cb9f43ed844
+		summarizeBy: none
+		sourceColumn: cidade
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_paciente = m
+		mode: import
+		source =
+				let
+				  Origem = Databricks.Catalogs("dbc-e8102efc-4d50.cloud.databricks.com", "/sql/1.0/warehouses/c5a49c517b12935d", [Catalog = null, Database = null, QueryTags = null, EnableAutomaticProxyDiscovery = "enabled", Implementation = "2.0", Protocol = null]),
+				  #"Navegação 1" = Origem{[Name = "projeto_hospital", Kind = "Database"]}[Data],
+				  #"Navegação 2" = #"Navegação 1"{[Name = "hospital_gold", Kind = "Schema"]}[Data],
+				  #"Navegação 3" = #"Navegação 2"{[Name = "dim_paciente", Kind = "Table"]}[Data]
+				in
+				  #"Navegação 3"
+
+	annotation PBI_ResultType = Table
+
