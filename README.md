@@ -122,14 +122,18 @@ Projeto desenvolvido na live **Camada Medalhão no Databricks + Power BI 3D (Hos
 
 **O que eu fiz:**
 - Acompanhei e executei o pipeline completo, da bronze à gold, no Databricks
-- Troquei a **data de referência fixa** pela **data atual** na camada gold,
-  aproximando o projeto de um cenário real
-- Reorganizei o **catálogo** em um caminho separado dos meus outros projetos,
-  em vez do caminho padrão (`workspace`)
+- Parametrizei a data de referência da camada gold com o `modo_data` (padrão: corte dos dados), para os indicadores não "envelhecerem" numa base estática
+- Adicionei uma conferência automática de contagem entre silver e gold com `assert` (11.428 internações)
+- Reorganizei o catálogo em um caminho separado dos meus outros projetos, em vez do caminho padrão (`workspace`)
 - Conectei o Databricks ao Power BI
-- Versionei o projeto no GitHub (notebooks pelo Git folders do Databricks e
-  o relatório no formato PBIP)
+- Versionei o projeto no GitHub (notebooks pelo Git folders do Databricks e o relatório no formato PBIP)
 - Documentei o projeto e escrevi este README
+
+## Próximas evoluções
+
+- [ ] Checks de qualidade de dados: internações sobrepostas no mesmo leito/paciente, registros órfãos entre fato e dimensões, nulos gerados na conversão e `motivo_rejeicao` nos registros rejeitados
+- [ ] `gold_status_leitos` point-in-time: status do leito calculado para qualquer data de referência
+- [ ] Gerador sintético de lotes diários + bronze append por batch e silver incremental com MERGE, para o pipeline ser reproduzível e incremental'
 
 ## 👩‍💻 Autora
 
